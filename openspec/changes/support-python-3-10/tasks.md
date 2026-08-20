@@ -18,6 +18,6 @@
 
 ## 4. Newer Python and delivery
 
-- [ ] 4.1 Run pytest, Ruff, mypy, and compileall on the current newer Python interpreter
-- [ ] 4.2 Run strict OpenSpec validation and refresh CodeGraph
-- [ ] 4.3 Inspect diffs, commit logical phases, and push `refactor/pure-framework-core`
+- [x] 4.1 Run pytest, Ruff, mypy, and compileall on the current newer Python interpreter
+- [x] 4.2 Run strict OpenSpec validation and refresh CodeGraph
+- [x] 4.3 Inspect diffs, commit logical phases, and push `refactor/pure-framework-core`
