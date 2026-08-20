@@ -1,0 +1,49 @@
+experiment:
+  name: mnist_phase_d2nn
+  seed: 0
+
+data:
+  type: mnist
+  root: data
+  batch_size: 64
+  download: false
+  num_workers: 0
+
+encoder:
+  type: amplitude
+  mapping: sqrt_intensity
+  wavelength: 5.32e-7
+  spacing: [8.0e-6, 8.0e-6]
+
+optical_system:
+  operators:
+    - type: asm
+      distance: 0.05
+    - type: phase_only
+      shape: [28, 28]
+      initial_phase: 0.0
+      trainable: true
+    - type: asm
+      distance: 0.05
+
+readout:
+  type: region_detector
+  eps: 1.0e-12
+
+objective:
+  type: classification
+  power_weight: 0.0
+
+metrics:
+  - name: accuracy
+    type: accuracy
+
+training:
+  recipe:
+    type: supervised
+  optimizer:
+    type: adam
+    lr: 1.0e-3
+
+run:
+  root: runs
