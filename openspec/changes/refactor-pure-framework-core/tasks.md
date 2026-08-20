@@ -36,12 +36,12 @@
 
 ## 5. Phase 5 Framework-Only Tests
 
-- [ ] 5.1 Add reusable dummy project components and prove local registration/resolution without Framework Core edits.
-- [ ] 5.2 Rewrite contract/runtime/config tests to cover composition, registry, validation, hooks, and multi-optimizer-compatible context.
-- [ ] 5.3 Rewrite experiment tests for specification validation, scientific fingerprints, Run lifecycle, metrics, artifacts, provenance, store discovery, and query.
-- [ ] 5.4 Add comparison tests for dotted config/provenance differences, metric alignment, and common artifact keys.
-- [ ] 5.5 Add architecture boundary tests that reject concrete prototype modules/names and ensure tests do not download data, require CUDA, or import torchvision.
-- [ ] 5.6 Remove prototype MNIST/ASM/phase-only/classification tests, inspect the Phase 5 diff, and commit the framework-only test suite.
+- [x] 5.1 Add reusable dummy project components and prove local registration/resolution without Framework Core edits.
+- [x] 5.2 Rewrite contract/runtime/config tests to cover composition, registry, validation, hooks, and multi-optimizer-compatible context.
+- [x] 5.3 Rewrite experiment tests for specification validation, scientific fingerprints, Run lifecycle, metrics, artifacts, provenance, store discovery, and query.
+- [x] 5.4 Add comparison tests for dotted config/provenance differences, metric alignment, and common artifact keys.
+- [x] 5.5 Add architecture boundary tests that reject concrete prototype modules/names and ensure tests do not download data, require CUDA, or import torchvision.
+- [x] 5.6 Remove prototype MNIST/ASM/phase-only/classification tests, inspect the Phase 5 diff, and commit the framework-only test suite.
 
 ## 6. Phase 6 Full Verification and Delivery
 
