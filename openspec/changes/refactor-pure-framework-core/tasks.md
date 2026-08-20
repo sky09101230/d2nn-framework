@@ -26,13 +26,13 @@
 
 ## 4. Phase 4 Experiment and Run Services
 
-- [ ] 4.1 Implement ComponentSpec, TrainingSpec, OptimizerSpec, SchedulerSpec, and ExperimentSpec with explicit scientific/execution boundaries.
-- [ ] 4.2 Implement canonical scientific payload generation and deterministic experiment fingerprints that exclude machine-local execution values.
-- [ ] 4.3 Implement unique Run identity, required directory layout, lifecycle manifest, summary, and execution provenance.
-- [ ] 4.4 Implement append-only MetricCollection and open ArtifactStore with safe managed paths and arbitrary project-defined names/kinds.
-- [ ] 4.5 Implement RunStore creation/loading/scanning plus malformed-entry reporting and structured RunQuery filters.
-- [ ] 4.6 Implement config/provenance diff, metric-history alignment, artifact intersection, and serializable multi-Run CompareResult.
-- [ ] 4.7 Inspect the Phase 4 diff and commit experiment/run/query/compare capabilities with a focused semantic commit.
+- [x] 4.1 Implement ComponentSpec, TrainingSpec, OptimizerSpec, SchedulerSpec, and ExperimentSpec with explicit scientific/execution boundaries.
+- [x] 4.2 Implement canonical scientific payload generation and deterministic experiment fingerprints that exclude machine-local execution values.
+- [x] 4.3 Implement unique Run identity, required directory layout, lifecycle manifest, summary, and execution provenance.
+- [x] 4.4 Implement append-only MetricCollection and open ArtifactStore with safe managed paths and arbitrary project-defined names/kinds.
+- [x] 4.5 Implement RunStore creation/loading/scanning plus malformed-entry reporting and structured RunQuery filters.
+- [x] 4.6 Implement config/provenance diff, metric-history alignment, artifact intersection, and serializable multi-Run CompareResult.
+- [x] 4.7 Inspect the Phase 4 diff and commit experiment/run/query/compare capabilities with a focused semantic commit.
 
 ## 5. Phase 5 Framework-Only Tests
 

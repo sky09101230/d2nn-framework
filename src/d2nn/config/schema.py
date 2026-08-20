@@ -44,3 +44,17 @@ def save_yaml(config: Mapping[str, Any], path: str | Path) -> None:
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     OmegaConf.save(OmegaConf.create(as_plain_mapping(config)), destination)
+
+
+def experiment_from_config(config: Mapping[str, Any] | DictConfig) -> Any:
+    from d2nn.experiment import ExperimentSpec
+
+    return ExperimentSpec.from_dict(as_plain_mapping(config))
+
+
+def experiment_to_config(spec: Any) -> dict[str, Any]:
+    from d2nn.experiment import ExperimentSpec
+
+    if not isinstance(spec, ExperimentSpec):
+        raise TypeError("spec must be an ExperimentSpec")
+    return spec.to_dict()
