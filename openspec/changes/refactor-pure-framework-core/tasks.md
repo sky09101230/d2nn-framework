@@ -45,8 +45,8 @@
 
 ## 6. Phase 6 Full Verification and Delivery
 
-- [ ] 6.1 Run the complete pytest suite and resolve all failures without reintroducing concrete scientific implementations.
-- [ ] 6.2 Run Ruff check/format, mypy, compileall, package import/build smoke, and `git diff --check`.
-- [ ] 6.3 Run strict OpenSpec validation, reconcile specification drift, and record verified results and unresolved contracts.
-- [ ] 6.4 Sync CodeGraph, inspect the new public call paths, and verify the final worktree contains only intended changes.
-- [ ] 6.5 Create any final focused validation/handoff commit and push `refactor/pure-framework-core` to current origin without force or merge.
+- [x] 6.1 Run the complete pytest suite and resolve all failures without reintroducing concrete scientific implementations.
+- [x] 6.2 Run Ruff check/format, mypy, compileall, package import/build smoke, and `git diff --check`.
+- [x] 6.3 Run strict OpenSpec validation, reconcile specification drift, and record verified results and unresolved contracts.
+- [x] 6.4 Sync CodeGraph, inspect the new public call paths, and verify the final worktree contains only intended changes.
+- [x] 6.5 Create any final focused validation/handoff commit and push `refactor/pure-framework-core` to current origin without force or merge.
