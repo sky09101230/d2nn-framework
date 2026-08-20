@@ -1,4 +1,4 @@
-"""Objective contract."""
+"""Project-owned objective contract."""
 
 from __future__ import annotations
 
@@ -8,7 +8,8 @@ from typing import Any
 
 from torch import nn
 
-from d2nn.contracts import LossBundle, OutputBundle, Sample
+from d2nn.contracts.output import LossBundle, OutputBundle
+from d2nn.contracts.sample import Sample
 
 
 class Objective(nn.Module, ABC):
@@ -17,6 +18,7 @@ class Objective(nn.Module, ABC):
         self,
         sample: Sample,
         outputs: OutputBundle,
+        *,
         context: Mapping[str, Any] | None = None,
     ) -> LossBundle:
-        """Return a differentiable total and named component losses."""
+        """Return project-defined differentiable losses."""

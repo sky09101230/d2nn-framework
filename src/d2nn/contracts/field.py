@@ -12,10 +12,10 @@ from torch import Tensor
 
 @dataclass(frozen=True, slots=True)
 class Field:
-    """A single-wavelength complex field on a uniformly sampled plane.
+    """A complex field on a uniformly sampled plane.
 
-    ``wavelength`` and ``spacing`` use SI units. Propagation distance belongs to a
-    propagation operator, not to this value object.
+    Wavelength and spacing use SI units. Scientific propagation and modulation behavior belongs to
+    project-owned components, not this semantic container.
     """
 
     data: Tensor
@@ -61,13 +61,9 @@ class Field:
         return self.data.abs().square()
 
     def power(self) -> Tensor:
-        """Return spatially integrated intensity while preserving B and C axes."""
-
         return self.intensity.sum(dim=(-2, -1))
 
     def to(self, *args: Any, **kwargs: Any) -> Field:
-        """Return a field whose tensor follows ``torch.Tensor.to`` semantics."""
-
         requested_dtype = kwargs.get("dtype")
         for argument in args:
             if isinstance(argument, torch.dtype):

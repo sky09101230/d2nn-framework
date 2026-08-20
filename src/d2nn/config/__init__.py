@@ -1,18 +1,20 @@
-"""Concept-oriented configuration and registries."""
+"""Project-owned configuration composition, validation, and resolution."""
 
-from d2nn.config.build import BuiltExperiment, build_experiment, default_registries
-from d2nn.config.registry import ComponentRegistry, ConfigError, RegistrySet
-from d2nn.config.resolve import canonical_json, config_hash, load_config, resolve_config
+from d2nn.config.compose import compose_config
+from d2nn.config.errors import ConfigError
+from d2nn.config.resolve import resolve_component, resolve_config
+from d2nn.config.schema import as_plain_mapping, canonical_hash, canonical_json, save_yaml
+from d2nn.config.validate import validate_component_mapping, validate_config
 
 __all__ = [
-    "BuiltExperiment",
-    "ComponentRegistry",
     "ConfigError",
-    "RegistrySet",
-    "build_experiment",
+    "as_plain_mapping",
+    "canonical_hash",
     "canonical_json",
-    "config_hash",
-    "default_registries",
-    "load_config",
+    "compose_config",
+    "resolve_component",
     "resolve_config",
+    "save_yaml",
+    "validate_component_mapping",
+    "validate_config",
 ]

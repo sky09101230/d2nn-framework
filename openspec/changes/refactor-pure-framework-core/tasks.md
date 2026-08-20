@@ -7,15 +7,15 @@
 
 ## 2. Phase 2 Pure Framework Core
 
-- [ ] 2.1 Replace the old package namespaces with focused `contracts`, `runtime`, `experiment`, and `config` boundaries and pure-Core public exports.
-- [ ] 2.2 Move and refine Sample, Batch, Field, OutputBundle, LossBundle, metric/artifact records, and training specification contracts.
-- [ ] 2.3 Define generic Encoder, Propagation, Modulator, OpticalOperator, Readout, Objective, Metric, and TrainingRecipe contracts without concrete implementations.
-- [ ] 2.4 Move ordered OpticalSystem composition into runtime and verify arbitrary operator order and optional trace with dummy operators.
-- [ ] 2.5 Implement category-scoped Registry/RegistrySet and project-local factory resolution with no built-in scientific registrations.
-- [ ] 2.6 Implement neutral RuntimeContext, Engine, and hooks that support named components/optimizers/schedulers and project-owned update order.
-- [ ] 2.7 Implement config schema conversion, grouped composition, dot-list overrides, validation, and deterministic plain serialization.
-- [ ] 2.8 Delete all audited concrete dataset, encoding, propagation, modulation, readout, objective, metric, optimizer builder, scheduler, and supervised-recipe code.
-- [ ] 2.9 Inspect the Phase 2 diff and commit contract/runtime/config changes with a focused semantic commit.
+- [x] 2.1 Replace the old package namespaces with focused `contracts`, `runtime`, `experiment`, and `config` boundaries and pure-Core public exports.
+- [x] 2.2 Move and refine Sample, Batch, Field, OutputBundle, LossBundle, metric/artifact records, and training specification contracts.
+- [x] 2.3 Define generic Encoder, Propagation, Modulator, OpticalOperator, Readout, Objective, Metric, and TrainingRecipe contracts without concrete implementations.
+- [x] 2.4 Move ordered OpticalSystem composition into runtime and verify arbitrary operator order and optional trace with dummy operators.
+- [x] 2.5 Implement category-scoped Registry/RegistrySet and project-local factory resolution with no built-in scientific registrations.
+- [x] 2.6 Implement neutral RuntimeContext, Engine, and hooks that support named components/optimizers/schedulers and project-owned update order.
+- [x] 2.7 Implement config schema conversion, grouped composition, dot-list overrides, validation, and deterministic plain serialization.
+- [x] 2.8 Delete all audited concrete dataset, encoding, propagation, modulation, readout, objective, metric, optimizer builder, scheduler, and supervised-recipe code.
+- [x] 2.9 Inspect the Phase 2 diff and commit contract/runtime/config changes with a focused semantic commit.
 
 ## 3. Phase 3 Project Template and Documentation
 
