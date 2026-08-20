@@ -41,9 +41,15 @@ This is not a mandatory training architecture. A project TrainingRecipe receives
 with named components, optimizers, schedulers, Run, and state. It owns stages, backward calls,
 freezing, alternating updates, and evaluation. `Engine` only wraps lifecycle and hooks.
 
+`ExperimentSpec` does not encode that convenience topology. It stores arbitrary named component
+references, so a project may describe multiple systems and objectives or peer components such as a
+Generator and Scorer without changing Core.
+
 ## Stable data plane
 
-An `ExperimentSpec` describes science before object construction. A Registry resolves its component
-references. `experiment_fingerprint` identifies the scientific payload. `RunStore` creates a unique
-Run for one execution, which appends open metric and artifact records. RunStore/RunQuery/Compare then
-operate on serialized records without importing the original project implementations.
+An `ExperimentSpec` describes science before object construction and separates `scientific`,
+`execution`, and `recording` configuration. A Registry resolves named component references and
+captures their actual module/class identity. `experiment_fingerprint` hashes only the scientific
+domain. `RunStore` creates a unique Run for one execution, persists component-resolution provenance,
+and appends open metric and artifact records. RunStore/RunQuery/Compare then operate on serialized
+records without importing the original project implementations.

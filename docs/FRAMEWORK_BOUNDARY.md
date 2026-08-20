@@ -25,6 +25,8 @@ Core SHALL NOT contain concrete:
 
 Core may fully implement generic mechanisms such as Registry resolution, ordered operator
 composition, config validation, Run lifecycle, artifact indexing, metric alignment, and config diff.
+Core standardizes metric records and persistence, but not whether a metric computes per sample,
+batch, epoch, dataset, or external evaluation.
 
 ## Four layers
 
@@ -37,7 +39,8 @@ provenance, storage, discovery, query, and comparison. It is implemented here.
 
 Owns concrete data providers, encoders, optical algorithms, models, readouts, objectives, metrics,
 optimizer/scheduler choices, training recipes, experiments, and scripts. It uses the
-`project_template` layout and explicitly registers local components.
+`project_template` layout and explicitly registers local components. Scientific phase, field,
+curve, and Run-comparison visualization also belongs here.
 
 ### Future Components
 

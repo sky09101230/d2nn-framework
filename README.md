@@ -9,7 +9,7 @@ The central model is:
 
 ```text
 Component = a project-owned scientific implementation
-Experiment = components + scientific parameters + policies
+Experiment = named components + scientific / execution / recording configuration
 Run        = one real execution of an Experiment
 ```
 
@@ -21,7 +21,8 @@ Changing a dataset, propagation algorithm, task, or paper must not require chang
 - component interfaces and generic `OpticalSystem` composition;
 - project-local registry and configuration composition;
 - `ExperimentSpec` and scientific experiment fingerprints;
-- uniform Run persistence, provenance, discovery, query, and comparison;
+- uniform Run persistence, concrete component-resolution provenance, discovery, query, and
+  domain-separated comparison;
 - the directory contract in [`project_template/`](project_template/README.md).
 
 Core intentionally contains no concrete dataset, propagation, modulation, task readout, objective,

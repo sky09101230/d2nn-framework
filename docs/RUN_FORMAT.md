@@ -17,8 +17,12 @@ Each Run is a unique directory under a project-selected runs root:
 └── provenance/
     ├── git.json
     ├── environment.json
-    └── system.json
+    ├── system.json
+    └── components.json
 ```
+
+`experiment.yaml` and `resolved_config.yaml` contain separate `scientific`, `execution`, and
+`recording` mappings. Only `scientific` contributes to the experiment fingerprint.
 
 ## Manifest
 
@@ -26,11 +30,17 @@ The manifest records schema version, run ID, experiment fingerprint, status, tim
 framework version, command, and provenance references. Lifecycle status is `created`, `running`,
 `completed`, or `failed`.
 
+`components.json` maps resolved config paths to the registry category/name, registration source, and
+the actual resolved object's module, class name, and qualified class name. `RunStore.create` accepts
+the result of `RegistrySet.resolution_manifest()`; the file is present but empty when capture occurs
+before any component resolution.
+
 ## Metrics
 
 Each JSONL entry is an independent `MetricRecord` with `name`, finite scalar `value`, `step`, optional
 `epoch`/`split`, timestamp, and open metadata. Core never enumerates metric names or interprets
-direction.
+direction. Core also does not require a sample-level `sample + output -> float` computation: projects
+may emit records after batch-, epoch-, dataset-, or externally scoped evaluation.
 
 ## Artifacts
 

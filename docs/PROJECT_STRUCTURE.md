@@ -11,7 +11,7 @@ project/
 ├── experiments/
 ├── src/project/
 │   ├── data/ encoders/ propagation/ modulation/ models/
-│   └── readouts/ objectives/ metrics/ training/
+│   └── readouts/ objectives/ metrics/ training/ visualization/
 ├── runs/
 ├── scripts/
 └── tests/
@@ -25,6 +25,8 @@ project/
   implementations.
 - `src/project/<category>/`: concrete research implementation. Register stable type names at project
   startup; never add them to `src/d2nn`.
+- `src/project/visualization/`: project-specific phase, field, curve, diagnostic, and comparison
+  plotting. Core supplies structured records and never assigns their scientific meaning.
 - `scripts/`: thin entry points that compose config, register project components, create a Run, and
   invoke project execution.
 - `tests/`: scientific component and project integration tests. Framework's own tests do not prove
@@ -33,6 +35,7 @@ project/
 
 ## Configuration rule
 
-Configuration refers to stable `{category, type, params}` component specifications, not Python
-`_target_` paths. Moving an implementation module therefore does not redefine the Experiment as long
-as the project preserves the registry name and behavior.
+Configuration places stable named components under `scientific.components`, with each value using
+`{category, type, params}` rather than a Python `_target_` path. Moving an implementation module
+therefore need not change the public config name; each Run still records the concrete module and
+class that name resolved to.

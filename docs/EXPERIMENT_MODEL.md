@@ -8,33 +8,41 @@ the algorithm.
 
 ## Experiment
 
-An Experiment is a serializable scientific definition containing component references, parameters,
-training configuration, evaluation policy, and artifact policy. It exists before components are
-constructed.
+An Experiment is a serializable definition containing arbitrary named component references,
+scientific parameters and protocol, execution environment, and recording policy. It exists before
+components are constructed. The component mapping may contain multiple systems or objectives, or
+peer roles such as `generator` and `scorer`; Framework does not infer their wiring.
 
 ExperimentSpec separates:
 
 - `metadata`: human labels, description, and tags;
-- `scientific`: component and policy choices that define the scientific comparison;
-- `execution`: seed, local paths, workers, device, launcher, and other execution details.
+- `scientific`: named components, training/evaluation protocol, and parameters that define the
+  scientific comparison;
+- `execution`: seed, local data paths, workers, device, launcher, and other execution details;
+- `recording`: metric/log/checkpoint/artifact/visualization persistence and retention policy.
 
 The canonical `scientific` payload alone produces `experiment_fingerprint`. Changing a component or
 scientific policy changes the fingerprint. Moving data, changing a runs root, worker count, device,
-or seed does not.
+seed, or any recording policy does not.
+
+`TaskModel` remains a convenience for the common encoder → optical system → readout flow. It is not
+the shape of `ExperimentSpec` and does not prevent projects from constructing other component graphs.
 
 ## Run
 
 A Run is one real execution of an Experiment. It has a unique `run_id`, records the shared
-experiment fingerprint, and captures resolved execution config plus Git/environment/system
-provenance. One Experiment can therefore have many Runs across seeds, devices, and machines.
+experiment fingerprint, and captures resolved config plus Git/environment/system and component
+resolution provenance. The latter maps each resolved config path and registry name to the concrete
+source, module, class, and qualname used for that Run. One Experiment can therefore have many Runs
+across seeds, devices, machines, and recording policies.
 
 ```text
-Component references ─┐
-Scientific policies ──┼─> ExperimentSpec ─> experiment_fingerprint
-                      │                         │
-Execution config ─────┘                         ├─> Run A (seed 1, machine X)
-                                                └─> Run B (seed 2, machine Y)
+Named components ─────┐
+Scientific protocol ─┴─> scientific ─> experiment_fingerprint
+Execution environment ─> execution  ─┐
+Recording policy ───────> recording  ─┴─> Run A / Run B / ...
 ```
 
-Run comparison reports facts—config/provenance differences, aligned shared metrics, and shared
-artifact keys. It does not infer which metric is better or choose a winning experiment.
+Run comparison reports scientific, execution, recording, and provenance differences separately,
+plus aligned `shared_metrics` and `shared_artifacts`. It does not infer which metric is better or
+choose a winning experiment.
