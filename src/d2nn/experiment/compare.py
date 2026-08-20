@@ -35,10 +35,12 @@ class ArtifactComparison:
 class CompareResult:
     run_ids: tuple[str, ...]
     experiment_metadata: dict[str, dict[str, Any]]
-    config_differences: tuple[FieldDifference, ...]
+    scientific_differences: tuple[FieldDifference, ...]
+    execution_differences: tuple[FieldDifference, ...]
+    recording_differences: tuple[FieldDifference, ...]
     provenance_differences: tuple[FieldDifference, ...]
-    metrics: tuple[MetricComparison, ...]
-    artifacts: tuple[ArtifactComparison, ...]
+    shared_metrics: tuple[MetricComparison, ...]
+    shared_artifacts: tuple[ArtifactComparison, ...]
 
     def to_dict(self) -> dict[str, Any]:
         return dataclasses.asdict(self)
@@ -52,7 +54,9 @@ def compare_runs(runs: Sequence[Run]) -> CompareResult:
     if len(set(run_ids)) != len(run_ids):
         raise ValueError("compare_runs requires distinct Runs")
 
-    configs = {run.run_id: _flatten(run.resolved_config) for run in selected}
+    scientific = {run.run_id: _flatten(_config_domain(run, "scientific")) for run in selected}
+    execution = {run.run_id: _flatten(_config_domain(run, "execution")) for run in selected}
+    recording = {run.run_id: _flatten(_config_domain(run, "recording")) for run in selected}
     provenance = {run.run_id: _flatten(run.provenance()) for run in selected}
     metrics = {run.run_id: run.metrics.load() for run in selected}
     artifacts = {run.run_id: run.artifacts.load() for run in selected}
@@ -60,11 +64,20 @@ def compare_runs(runs: Sequence[Run]) -> CompareResult:
     return CompareResult(
         run_ids=run_ids,
         experiment_metadata={run.run_id: dict(run.spec.metadata) for run in selected},
-        config_differences=_differences(configs),
+        scientific_differences=_differences(scientific),
+        execution_differences=_differences(execution),
+        recording_differences=_differences(recording),
         provenance_differences=_differences(provenance),
-        metrics=_compare_metrics(metrics),
-        artifacts=_compare_artifacts(artifacts),
+        shared_metrics=_compare_metrics(metrics),
+        shared_artifacts=_compare_artifacts(artifacts),
     )
+
+
+def _config_domain(run: Run, name: str) -> Mapping[str, Any]:
+    value = run.resolved_config.get(name, {})
+    if not isinstance(value, Mapping):
+        raise ValueError(f"Run '{run.run_id}' resolved config domain '{name}' must be a mapping")
+    return value
 
 
 def _flatten(value: Any, path: str = "") -> dict[str, Any]:

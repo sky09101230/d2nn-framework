@@ -17,12 +17,35 @@ class Registration:
     source: str
 
 
+@dataclass(frozen=True, slots=True)
+class ComponentResolution:
+    path: str
+    category: str
+    registry_name: str
+    source: str
+    module: str
+    class_name: str
+    qualname: str
+
+    def to_dict(self) -> dict[str, str]:
+        return {
+            "path": self.path,
+            "category": self.category,
+            "registry_name": self.registry_name,
+            "source": self.source,
+            "module": self.module,
+            "class_name": self.class_name,
+            "qualname": self.qualname,
+        }
+
+
 class Registry:
     def __init__(self, category: str) -> None:
         if not category:
             raise ValueError("registry category must be non-empty")
         self.category = category
         self._entries: dict[str, Registration] = {}
+        self._resolutions: dict[str, ComponentResolution] = {}
 
     def register(
         self,
@@ -55,15 +78,29 @@ class Registry:
                 f"{label}.type unknown {self.category} '{name}'; available: {available}"
             )
         try:
-            return registration.factory(**dict(parameters or {}))
+            resolved = registration.factory(**dict(parameters or {}))
         except (TypeError, ValueError) as exc:
             raise RegistryError(f"{label} invalid {self.category} '{name}': {exc}") from exc
+        resolved_type = type(resolved)
+        self._resolutions[label] = ComponentResolution(
+            path=label,
+            category=self.category,
+            registry_name=name,
+            source=registration.source,
+            module=resolved_type.__module__,
+            class_name=resolved_type.__name__,
+            qualname=resolved_type.__qualname__,
+        )
+        return resolved
 
     def registration(self, name: str) -> Registration:
         try:
             return self._entries[name]
         except KeyError as exc:
             raise RegistryError(f"unknown {self.category} type '{name}'") from exc
+
+    def resolution_manifest(self) -> dict[str, dict[str, str]]:
+        return {path: self._resolutions[path].to_dict() for path in sorted(self._resolutions)}
 
     def __contains__(self, name: object) -> bool:
         return name in self._entries
@@ -96,3 +133,12 @@ class RegistrySet:
 
     def categories(self) -> tuple[str, ...]:
         return tuple(self._registries)
+
+    def resolution_manifest(self) -> dict[str, dict[str, str]]:
+        manifest: dict[str, dict[str, str]] = {}
+        for category in sorted(self._registries):
+            for path, record in self._registries[category].resolution_manifest().items():
+                if path in manifest:
+                    raise RegistryError(f"duplicate component resolution path '{path}'")
+                manifest[path] = record
+        return manifest

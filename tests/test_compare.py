@@ -16,7 +16,11 @@ def _completed_run(
     metric_steps: tuple[int, ...],
     artifact_name: str = "shared",
 ) -> Run:
-    spec = make_spec(execution={"seed": seed, "data_root": f"data-{seed}", "workers": seed})
+    spec = make_spec(
+        execution={"seed": seed, "data_root": f"data-{seed}", "workers": seed},
+        recording={"checkpoints": {"keep": seed}},
+        operator_factor=float(seed),
+    )
     run = store.create(spec)
     run.start()
     for step in metric_steps:
@@ -34,11 +38,15 @@ def test_compare_returns_structured_diffs_metrics_and_artifacts(tmp_path: Path) 
     first = _completed_run(store, seed=1, metric_steps=(0, 1, 2))
     second = _completed_run(store, seed=2, metric_steps=(1, 2, 3))
     result = compare_runs((first, second))
-    config_paths = {difference.path for difference in result.config_differences}
-    assert {"execution.seed", "execution.data_root", "execution.workers"}.issubset(config_paths)
-    assert [metric.name for metric in result.metrics] == ["custom_metric"]
-    assert result.metrics[0].common_coordinates == ((1, None, "eval"), (2, None, "eval"))
-    assert [(artifact.name, artifact.kind) for artifact in result.artifacts] == [
+    scientific_paths = {difference.path for difference in result.scientific_differences}
+    execution_paths = {difference.path for difference in result.execution_differences}
+    recording_paths = {difference.path for difference in result.recording_differences}
+    assert "components.system_scale.params.factor" in scientific_paths
+    assert {"seed", "data_root", "workers"}.issubset(execution_paths)
+    assert "checkpoints.keep" in recording_paths
+    assert [metric.name for metric in result.shared_metrics] == ["custom_metric"]
+    assert result.shared_metrics[0].common_coordinates == ((1, None, "eval"), (2, None, "eval"))
+    assert [(artifact.name, artifact.kind) for artifact in result.shared_artifacts] == [
         ("shared", "project_kind")
     ]
     json.dumps(result.to_dict(), allow_nan=False)
@@ -48,7 +56,7 @@ def test_compare_uses_artifact_intersection(tmp_path: Path) -> None:
     store = RunStore(tmp_path)
     first = _completed_run(store, seed=1, metric_steps=(0,), artifact_name="first")
     second = _completed_run(store, seed=2, metric_steps=(0,), artifact_name="second")
-    assert compare_runs((first, second)).artifacts == ()
+    assert compare_runs((first, second)).shared_artifacts == ()
 
 
 def test_compare_requires_distinct_multiple_runs(tmp_path: Path) -> None:

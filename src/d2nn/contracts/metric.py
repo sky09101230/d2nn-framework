@@ -4,20 +4,18 @@ from __future__ import annotations
 
 import dataclasses
 import math
-from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from d2nn.contracts.output import OutputBundle
-from d2nn.contracts.sample import Sample
 
+class Metric:
+    """Optional marker for project-owned metric implementations.
 
-class Metric(ABC):
-    @abstractmethod
-    def compute(self, sample: Sample, outputs: OutputBundle) -> float:
-        """Compute one project-defined scalar value."""
+    Core does not prescribe whether a metric operates per sample, batch, epoch, dataset, or external
+    evaluation. Projects emit scalar observations through MetricRecord and MetricCollection.
+    """
 
 
 @dataclass(frozen=True, slots=True)

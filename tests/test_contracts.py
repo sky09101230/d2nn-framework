@@ -6,6 +6,7 @@ import pytest
 import torch
 
 from d2nn import ArtifactRecord, Batch, Field, LossBundle, MetricRecord, OutputBundle, Sample
+from tests.dummies import DatasetLevelMetric
 
 
 def test_sample_and_batch_are_task_neutral() -> None:
@@ -27,9 +28,18 @@ def test_field_semantics_and_autograd() -> None:
     assert field.shape == torch.Size((1, 1, 2, 2))
     assert torch.allclose(field.amplitude, torch.ones_like(real))
     assert torch.allclose(field.intensity, torch.ones_like(real))
-    assert torch.allclose(field.power(), torch.tensor([[4.0]]))
-    field.power().sum().backward()
+    assert torch.allclose(field.intensity_sum(), torch.tensor([[4.0]]))
+    assert torch.allclose(field.area_integrated_intensity(), torch.tensor([[24.0]]))
+    field.area_integrated_intensity().sum().backward()
     assert real.grad is not None
+
+
+def test_metric_extension_point_allows_dataset_level_lifecycle() -> None:
+    metric = DatasetLevelMetric()
+    metric.update(1.0)
+    metric.update(3.0)
+    assert metric.finalize() == 2.0
+    assert not hasattr(metric, "compute")
 
 
 @pytest.mark.parametrize(

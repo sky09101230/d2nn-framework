@@ -60,8 +60,20 @@ class Field:
     def intensity(self) -> Tensor:
         return self.data.abs().square()
 
-    def power(self) -> Tensor:
+    def intensity_sum(self) -> Tensor:
+        """Return the unweighted sum of sampled intensity over the spatial axes."""
+
         return self.intensity.sum(dim=(-2, -1))
+
+    def area_integrated_intensity(self) -> Tensor:
+        """Return sampled intensity integrated with pixel area ``dy * dx``.
+
+        This is not necessarily physical power in watts; projects own field normalization and medium
+        conventions.
+        """
+
+        dy, dx = self.spacing
+        return self.intensity_sum() * (dy * dx)
 
     def to(self, *args: Any, **kwargs: Any) -> Field:
         requested_dtype = kwargs.get("dtype")

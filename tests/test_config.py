@@ -14,6 +14,7 @@ from d2nn.config import (
     resolve_component,
     resolve_config,
     validate_component_mapping,
+    validate_config,
 )
 from tests.dummies import ScalePropagation, make_spec
 
@@ -35,6 +36,15 @@ def test_component_validation_and_project_registry_resolution() -> None:
     component = resolve_component(config, registries, path="operator")
     assert isinstance(component, ScalePropagation)
     assert component.factor == 4.0
+    assert registries.resolution_manifest()["operator"]["registry_name"] == "scale"
+
+
+def test_config_validation_requires_three_domains() -> None:
+    value = make_spec().to_dict()
+    assert validate_config(value) == value
+    del value["recording"]
+    with pytest.raises(ConfigError, match="recording"):
+        validate_config(value)
 
 
 def test_component_validation_reports_path_before_construction() -> None:

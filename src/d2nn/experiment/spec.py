@@ -154,24 +154,26 @@ class TrainingSpec:
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ExperimentSpec:
     metadata: dict[str, Any]
-    data: ComponentSpec
-    encoder: ComponentSpec
-    optical_system: tuple[ComponentSpec, ...]
-    readout: ComponentSpec
-    objective: ComponentSpec
-    metrics: tuple[ComponentSpec, ...]
+    components: dict[str, ComponentSpec]
     training: TrainingSpec
+    scientific: dict[str, Any] = dataclasses.field(default_factory=dict)
     evaluation_policy: dict[str, Any] = dataclasses.field(default_factory=dict)
-    artifact_policy: dict[str, Any] = dataclasses.field(default_factory=dict)
     execution: dict[str, Any] = dataclasses.field(default_factory=dict)
+    recording: dict[str, Any] = dataclasses.field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        if not self.optical_system:
-            raise ValueError("ExperimentSpec.optical_system requires at least one component")
+        if not self.components:
+            raise ValueError("ExperimentSpec.components requires at least one named component")
+        for name, component in self.components.items():
+            if not isinstance(name, str) or not name:
+                raise ValueError("ExperimentSpec component names must be non-empty strings")
+            if not isinstance(component, ComponentSpec):
+                raise TypeError("ExperimentSpec components must contain ComponentSpec values")
         _ensure_json(self.metadata, "ExperimentSpec.metadata")
+        _ensure_json(self.scientific, "ExperimentSpec.scientific")
         _ensure_json(self.evaluation_policy, "ExperimentSpec.evaluation_policy")
-        _ensure_json(self.artifact_policy, "ExperimentSpec.artifact_policy")
         _ensure_json(self.execution, "ExperimentSpec.execution")
+        _ensure_json(self.recording, "ExperimentSpec.recording")
 
     @property
     def name(self) -> str:
@@ -187,15 +189,12 @@ class ExperimentSpec:
 
     def scientific_payload(self) -> dict[str, Any]:
         return {
-            "data": self.data.to_dict(),
-            "encoder": self.encoder.to_dict(),
-            "optical_system": [component.to_dict() for component in self.optical_system],
-            "readout": self.readout.to_dict(),
-            "objective": self.objective.to_dict(),
-            "metrics": [metric.to_dict() for metric in self.metrics],
+            "components": {
+                name: self.components[name].to_dict() for name in sorted(self.components)
+            },
             "training": self.training.to_dict(),
             "evaluation_policy": self.evaluation_policy,
-            "artifact_policy": self.artifact_policy,
+            "parameters": self.scientific,
         }
 
     def to_dict(self) -> dict[str, Any]:
@@ -203,6 +202,7 @@ class ExperimentSpec:
             "metadata": self.metadata,
             "scientific": self.scientific_payload(),
             "execution": self.execution,
+            "recording": self.recording,
         }
 
     @classmethod
@@ -211,28 +211,16 @@ class ExperimentSpec:
         scientific = _required_mapping(value, "scientific")
         return cls(
             metadata=metadata,
-            data=ComponentSpec.from_dict(_required_mapping(scientific, "data")),
-            encoder=ComponentSpec.from_dict(_required_mapping(scientific, "encoder")),
-            optical_system=tuple(
-                ComponentSpec.from_dict(item)
-                for item in _mapping_sequence(
-                    scientific.get("optical_system", ()), "scientific.optical_system"
-                )
-            ),
-            readout=ComponentSpec.from_dict(_required_mapping(scientific, "readout")),
-            objective=ComponentSpec.from_dict(_required_mapping(scientific, "objective")),
-            metrics=tuple(
-                ComponentSpec.from_dict(item)
-                for item in _mapping_sequence(scientific.get("metrics", ()), "scientific.metrics")
+            components=_component_mapping(
+                _required_mapping(scientific, "components"), "scientific.components"
             ),
             training=TrainingSpec.from_dict(_required_mapping(scientific, "training")),
+            scientific=_mapping(scientific.get("parameters", {}), "scientific.parameters"),
             evaluation_policy=_mapping(
                 scientific.get("evaluation_policy", {}), "scientific.evaluation_policy"
             ),
-            artifact_policy=_mapping(
-                scientific.get("artifact_policy", {}), "scientific.artifact_policy"
-            ),
             execution=_mapping(value.get("execution", {}), "execution"),
+            recording=_mapping(value.get("recording", {}), "recording"),
         )
 
 
@@ -268,6 +256,13 @@ def _required_mapping(value: Mapping[str, Any], key: str) -> dict[str, Any]:
     if key not in value:
         raise ValueError(f"{key} is required")
     return _mapping(value[key], key)
+
+
+def _component_mapping(value: Mapping[str, Any], label: str) -> dict[str, ComponentSpec]:
+    return {
+        name: ComponentSpec.from_dict(_mapping(component, f"{label}.{name}"))
+        for name, component in value.items()
+    }
 
 
 def _mapping_sequence(value: Any, label: str) -> tuple[dict[str, Any], ...]:

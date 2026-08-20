@@ -34,10 +34,13 @@ def validate_config(config: Mapping[str, Any]) -> dict[str, Any]:
     canonical_json(value)
     scientific = value.get("scientific")
     execution = value.get("execution")
+    recording = value.get("recording")
     if not isinstance(scientific, Mapping):
         raise ConfigError("config.scientific must be a mapping")
     if not isinstance(execution, Mapping):
         raise ConfigError("config.execution must be a mapping")
+    if not isinstance(recording, Mapping):
+        raise ConfigError("config.recording must be a mapping")
     return value
 
 

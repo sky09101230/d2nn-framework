@@ -92,6 +92,17 @@ class DummyMetric(Metric):
         return float(outputs.primary.detach().mean())
 
 
+class DatasetLevelMetric(Metric):
+    def __init__(self) -> None:
+        self.values: list[float] = []
+
+    def update(self, value: float) -> None:
+        self.values.append(value)
+
+    def finalize(self) -> float:
+        return sum(self.values) / len(self.values)
+
+
 class DummyRecipe(TrainingRecipe):
     def execute(self, context: RuntimeContext) -> RecipeResult:
         context.state["optimizer_order"] = list(context.optimizers)
@@ -147,6 +158,7 @@ def component(category: str, type_name: str, **params: Any) -> ComponentSpec:
 def make_spec(
     *,
     execution: dict[str, Any] | None = None,
+    recording: dict[str, Any] | None = None,
     operator_factor: float = 2.0,
     tags: tuple[str, ...] = ("baseline",),
 ) -> ExperimentSpec:
@@ -156,15 +168,18 @@ def make_spec(
     )
     return ExperimentSpec(
         metadata={"name": "dummy_experiment", "tags": list(tags)},
-        data=component("data", "dummy_data"),
-        encoder=component("encoder", "dummy_encoder"),
-        optical_system=(
-            component("optical_operator", "scale", factor=operator_factor),
-            component("optical_operator", "bias", bias=1.0),
-        ),
-        readout=component("readout", "dummy_readout"),
-        objective=component("objective", "dummy_objective"),
-        metrics=(component("metric", "dummy_metric"),),
+        components={
+            "data_provider": component("data", "dummy_data"),
+            "generator": component("model", "dummy_generator"),
+            "scorer": component("model", "dummy_scorer"),
+            "encoder": component("encoder", "dummy_encoder"),
+            "system_scale": component("optical_operator", "scale", factor=operator_factor),
+            "system_bias": component("optical_operator", "bias", bias=1.0),
+            "readout": component("readout", "dummy_readout"),
+            "primary_objective": component("objective", "dummy_objective"),
+            "auxiliary_objective": component("objective", "dummy_auxiliary_objective"),
+            "report_metric": component("metric", "dummy_metric"),
+        },
         training=TrainingSpec(
             recipe=component("recipe", "dummy_recipe"),
             optimizers=(optimizer,),
@@ -172,7 +187,15 @@ def make_spec(
             duration={"steps": 3},
             stopping={"policy": "project_owned"},
         ),
+        scientific={"protocol": {"name": "dummy_protocol"}},
         evaluation_policy={"interval": 1},
-        artifact_policy={"keep": ["diagnostic"]},
         execution=dict(execution or {"seed": 1, "data_root": "data", "workers": 0}),
+        recording=dict(
+            recording
+            or {
+                "metrics": {"enabled": True},
+                "checkpoints": {"keep": 1},
+                "artifacts": {"keep": ["diagnostic"]},
+            }
+        ),
     )

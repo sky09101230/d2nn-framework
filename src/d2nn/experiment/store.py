@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.metadata
 import sys
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -44,6 +45,7 @@ class RunStore:
         command: list[str] | None = None,
         framework_version: str | None = None,
         git_root: str | Path | None = None,
+        component_resolutions: Mapping[str, Mapping[str, Any]] | None = None,
     ) -> Run:
         fingerprint = experiment_fingerprint(spec)
         run_id, run_path = self._allocate(fingerprint)
@@ -58,6 +60,10 @@ class RunStore:
         provenance = collect_provenance(git_root)
         for name, value in provenance.items():
             write_json(run_path / "provenance" / f"{name}.json", value)
+        write_json(
+            run_path / "provenance" / "components.json",
+            {path: dict(record) for path, record in (component_resolutions or {}).items()},
+        )
 
         now = datetime.now(UTC).isoformat()
         manifest: dict[str, Any] = {
@@ -76,6 +82,7 @@ class RunStore:
                 "git": "provenance/git.json",
                 "environment": "provenance/environment.json",
                 "system": "provenance/system.json",
+                "components": "provenance/components.json",
             },
         }
         write_json(run_path / "manifest.json", manifest)

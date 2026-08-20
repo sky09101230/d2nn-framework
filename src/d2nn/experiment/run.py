@@ -97,6 +97,7 @@ class Run:
             "git": read_json(directory / "git.json"),
             "environment": read_json(directory / "environment.json"),
             "system": read_json(directory / "system.json"),
+            "components": read_json(directory / "components.json"),
         }
 
     def _require_status(self, status: str) -> None:

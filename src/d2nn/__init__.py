@@ -35,6 +35,7 @@ from d2nn.experiment import (
     experiment_fingerprint,
 )
 from d2nn.runtime import (
+    ComponentResolution,
     Engine,
     Hook,
     OpticalSystem,
@@ -52,6 +53,7 @@ __all__ = [
     "ArtifactStore",
     "Batch",
     "Component",
+    "ComponentResolution",
     "ComponentSpec",
     "CompareResult",
     "Encoder",

@@ -59,6 +59,15 @@ def test_registry_is_project_owned_and_source_aware() -> None:
     created = registry.create("scale", {"factor": 3.0})
     assert isinstance(created, ScalePropagation)
     assert registry.registration("scale").source == "tests.dummies"
+    assert registries.resolution_manifest()["optical_operator"] == {
+        "path": "optical_operator",
+        "category": "optical_operator",
+        "registry_name": "scale",
+        "source": "tests.dummies",
+        "module": "tests.dummies",
+        "class_name": "ScalePropagation",
+        "qualname": "ScalePropagation",
+    }
     with pytest.raises(RegistryError, match="duplicate"):
         registry.register("scale", ScalePropagation)
     with pytest.raises(RegistryError, match="available: scale"):

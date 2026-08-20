@@ -43,6 +43,7 @@ def test_template_has_no_scientific_implementation() -> None:
     ]
     assert "class " not in python_files[0].read_text(encoding="utf-8")
     assert "def " not in python_files[0].read_text(encoding="utf-8")
+    assert (template / "src" / "project" / "visualization").is_dir()
 
 
 def test_tests_are_offline_cpu_neutral_and_do_not_import_dataset_package() -> None:

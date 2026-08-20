@@ -9,29 +9,35 @@ from d2nn import (
     ExperimentSpec,
     MetricRecord,
     OptimizerSpec,
+    RegistrySet,
     RunQuery,
     RunStore,
     SchedulerSpec,
     TrainingSpec,
     experiment_fingerprint,
 )
-from tests.dummies import component, make_spec
+from d2nn.config import resolve_component
+from tests.dummies import ScalePropagation, component, make_spec
 
 
 def test_experiment_spec_round_trip_and_sections() -> None:
     spec = make_spec()
     restored = ExperimentSpec.from_dict(spec.to_dict())
     assert restored == spec
-    assert set(spec.to_dict()) == {"metadata", "scientific", "execution"}
+    assert set(spec.to_dict()) == {"metadata", "scientific", "execution", "recording"}
+    assert {"generator", "scorer", "primary_objective", "auxiliary_objective"}.issubset(
+        spec.components
+    )
     assert spec.name == "dummy_experiment"
     assert spec.tags == ("baseline",)
 
 
-def test_experiment_fingerprint_excludes_metadata_and_execution() -> None:
+def test_experiment_fingerprint_excludes_metadata_execution_and_recording() -> None:
     first = make_spec(execution={"seed": 1, "data_root": "A", "workers": 0})
     value = first.to_dict()
     value["metadata"] = {"name": "renamed", "tags": ["other"]}
     value["execution"] = {"seed": 2, "data_root": "B", "workers": 8, "device": "other"}
+    value["recording"] = {"metrics": {"enabled": False}, "checkpoints": {"keep": 99}}
     second = ExperimentSpec.from_dict(value)
     assert experiment_fingerprint(first) == experiment_fingerprint(second)
 
@@ -142,9 +148,30 @@ def test_checkpoint_container_does_not_prescribe_serialization(tmp_path: Path) -
 def test_run_provenance_is_separate_and_loadable(tmp_path: Path) -> None:
     run = RunStore(tmp_path).create(make_spec())
     provenance = run.provenance()
-    assert set(provenance) == {"git", "environment", "system"}
+    assert set(provenance) == {"git", "environment", "system", "components"}
+    assert provenance["components"] == {}
     assert "python" in provenance["environment"]
     assert run.experiment_fingerprint == experiment_fingerprint(run.spec)
+
+
+def test_run_provenance_records_actual_component_resolution(tmp_path: Path) -> None:
+    registries = RegistrySet(("optical_operator",))
+    registries["optical_operator"].register("scale", ScalePropagation, source="project.registry")
+    resolve_component(
+        {"category": "optical_operator", "type": "scale", "params": {"factor": 2.0}},
+        registries,
+        path="scientific.components.system_scale",
+    )
+    run = RunStore(tmp_path).create(
+        make_spec(), component_resolutions=registries.resolution_manifest()
+    )
+    resolution = run.provenance()["components"]["scientific.components.system_scale"]
+    assert resolution["source"] == "project.registry"
+    assert resolution["module"] == "tests.dummies"
+    assert resolution["class_name"] == "ScalePropagation"
+    assert resolution["qualname"] == "ScalePropagation"
+    assert resolution["registry_name"] == "scale"
+    assert run.manifest["provenance"]["components"] == "provenance/components.json"
 
 
 def test_run_store_scan_reports_malformed_entry_without_hiding_valid_runs(tmp_path: Path) -> None:
