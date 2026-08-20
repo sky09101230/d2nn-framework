@@ -58,7 +58,12 @@ class OptimizerSpec:
         _ensure_json(self.params, "OptimizerSpec.params")
 
     def to_dict(self) -> dict[str, Any]:
-        return dataclasses.asdict(self)
+        return {
+            "name": self.name,
+            "type": self.type,
+            "params": self.params,
+            "targets": list(self.targets),
+        }
 
     @classmethod
     def from_dict(cls, value: Mapping[str, Any]) -> OptimizerSpec:
