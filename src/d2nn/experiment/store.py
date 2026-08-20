@@ -6,7 +6,7 @@ import importlib.metadata
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -65,7 +65,7 @@ class RunStore:
             {path: dict(record) for path, record in (component_resolutions or {}).items()},
         )
 
-        now = datetime.now(UTC).isoformat()
+        now = datetime.now(timezone.utc).isoformat()
         manifest: dict[str, Any] = {
             "schema_version": 1,
             "run_id": run_id,
@@ -111,7 +111,7 @@ class RunStore:
         return RunScan(tuple(run for run in scan.runs if query.matches(run)), scan.errors)
 
     def _allocate(self, fingerprint: str) -> tuple[str, Path]:
-        timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S.%fZ")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
         base = f"{timestamp}_{fingerprint[:8]}"
         run_id = base
         path = self.root / run_id

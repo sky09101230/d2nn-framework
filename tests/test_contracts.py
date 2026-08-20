@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from datetime import datetime, timedelta
 
 import pytest
 import torch
@@ -70,6 +71,7 @@ def test_metric_record_accepts_arbitrary_names_and_round_trips() -> None:
         "custom_coherence_score", 0.25, step=3, epoch=1, split="validation", metadata={"k": 2}
     )
     assert MetricRecord.from_dict(record.to_dict()) == record
+    assert datetime.fromisoformat(record.timestamp).utcoffset() == timedelta(0)
     with pytest.raises(ValueError):
         MetricRecord("bad", math.inf, step=0)
 
@@ -79,3 +81,4 @@ def test_artifact_record_accepts_arbitrary_kind_and_round_trips() -> None:
         name="wavefront", kind="project_defined_kind", path="files/value.bin", metadata={"v": 1}
     )
     assert ArtifactRecord.from_dict(record.to_dict()) == record
+    assert datetime.fromisoformat(record.timestamp).utcoffset() == timedelta(0)

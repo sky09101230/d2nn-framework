@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -64,6 +65,7 @@ def test_run_store_creates_unique_complete_layout_and_identity(tmp_path: Path) -
     second = store.create(spec, command=["dummy"])
     assert first.run_id != second.run_id
     assert first.experiment_fingerprint == second.experiment_fingerprint
+    assert datetime.fromisoformat(first.manifest["created_at"]).utcoffset() == timedelta(0)
     for name in (
         "experiment.yaml",
         "resolved_config.yaml",

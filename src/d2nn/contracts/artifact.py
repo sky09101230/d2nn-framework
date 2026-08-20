@@ -6,7 +6,7 @@ import dataclasses
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 
@@ -19,7 +19,9 @@ class ArtifactRecord:
     split: str | None = None
     producer: str | None = None
     metadata: dict[str, Any] = dataclasses.field(default_factory=dict)
-    timestamp: str = dataclasses.field(default_factory=lambda: datetime.now(UTC).isoformat())
+    timestamp: str = dataclasses.field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def __post_init__(self) -> None:
         if not self.name or not self.kind or not self.path:

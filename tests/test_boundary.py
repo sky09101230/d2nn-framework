@@ -15,6 +15,13 @@ def test_core_contains_only_framework_packages() -> None:
     assert directories == {"config", "contracts", "experiment", "runtime"}
 
 
+def test_project_metadata_and_tools_target_python_310() -> None:
+    config = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'requires-python = ">=3.10"' in config
+    assert 'target-version = "py310"' in config
+    assert 'python_version = "3.10"' in config
+
+
 def test_core_has_no_concrete_prototype_implementations() -> None:
     forbidden = {
         "AmplitudeEncoder",
