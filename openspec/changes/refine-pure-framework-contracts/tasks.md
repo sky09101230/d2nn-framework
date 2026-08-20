@@ -27,5 +27,5 @@
 
 ## 5. Validation and delivery
 
-- [ ] 5.1 Run pytest, Ruff, mypy, compileall, and strict OpenSpec validation
-- [ ] 5.2 Inspect final staged diff, commit logical phases, and push `refactor/pure-framework-core`
+- [x] 5.1 Run pytest, Ruff, mypy, compileall, and strict OpenSpec validation
+- [x] 5.2 Inspect final staged diff, commit logical phases, and push `refactor/pure-framework-core`
