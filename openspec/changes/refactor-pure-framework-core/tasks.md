@@ -19,10 +19,10 @@
 
 ## 3. Phase 3 Project Template and Documentation
 
-- [ ] 3.1 Create the complete `project_template` directory contract with grouped configs, experiment, project-local component, script, test, and ignored runs locations.
-- [ ] 3.2 Rewrite README around the D2NN research-organization framework and remove MNIST/package-benchmark positioning.
-- [ ] 3.3 Add `docs/ARCHITECTURE.md`, `docs/FRAMEWORK_BOUNDARY.md`, `docs/PROJECT_STRUCTURE.md`, `docs/EXPERIMENT_MODEL.md`, and `docs/RUN_FORMAT.md`.
-- [ ] 3.4 Verify the template contains no concrete scientific implementation, inspect the Phase 3 diff, and commit template/documentation changes.
+- [x] 3.1 Create the complete `project_template` directory contract with grouped configs, experiment, project-local component, script, test, and ignored runs locations.
+- [x] 3.2 Rewrite README around the D2NN research-organization framework and remove MNIST/package-benchmark positioning.
+- [x] 3.3 Add `docs/ARCHITECTURE.md`, `docs/FRAMEWORK_BOUNDARY.md`, `docs/PROJECT_STRUCTURE.md`, `docs/EXPERIMENT_MODEL.md`, and `docs/RUN_FORMAT.md`.
+- [x] 3.4 Verify the template contains no concrete scientific implementation, inspect the Phase 3 diff, and commit template/documentation changes.
 
 ## 4. Phase 4 Experiment and Run Services
 

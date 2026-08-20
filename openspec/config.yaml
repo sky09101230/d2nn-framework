@@ -1,20 +1,16 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+context: |
+  D2NN Framework is a pure research code and experiment organization framework.
+  Core owns generic contracts, configuration, runtime lifecycle, Experiment/Run identity,
+  persistence, discovery, query, and comparison. Concrete datasets, optical algorithms,
+  task logic, optimizer/scheduler algorithms, and paper-specific recipes belong to projects.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - State whether a change belongs to Framework, Research Project, Future Components, or Future Skill.
+    - Mark any public contract or serialized Run-format break as BREAKING.
+  design:
+    - Apply the replacement test: the Core responsibility must survive changing dataset, algorithm, task, and paper.
+  tasks:
+    - Include framework-boundary tests for any new component or runtime capability.
